@@ -18,12 +18,14 @@ def resize(img, size):
 def dct(img):
     #N corresponds to width, M to height, These were chosen to more closely remember a traditional DCT equation.
     N, M = img.shape[:2]
-    result = [[0 for x in range(N)] for y in range(M)]
+    result = np.empty((N, M))
     for u in range(M):
             for v in range(N):
                 for x in range(M):
                     for y in range(N):
+                        #main formula of the DCT
                         result[u][v] += img[x, y] * math.cos(((2*x+1)*u*math.pi)/(2*N))*math.cos(((2*y+1)*v*math.pi)/(2*M))
+                #Compute the tua of the DCT
                 if (u==0) and (v==0):
                     result[u][v] = result[u][v]/math.sqrt(M*N)
                 elif (u==0) or (v==0):
@@ -32,11 +34,23 @@ def dct(img):
                     result[u][v] = (2.0*result[u][v])/math.sqrt(M*N)
     return result
 
-#accepts an image, returns a matrix corresponding to that image.
-def imgToMatrix(img):
-    return 0
+#accepts a matrix(should be the result from a DCT) and creates a bit string for use as a hash. requires at least a 8x8 matrix.
+def matrixToHash(matrix):
+    if any(dimension < 8 for dimension in matrix.shape):
+        #returns -1 signifying an invalid matrix dimension
+        return -1
+    #By making an eight by eight matrix, we discard the finer details of the image.
+    subMatrix = matrix[:8, :8]
+    median = np.median(subMatrix)
+    hashNumber = 0
+    count = 0
+    for element in np.nditer(subMatrix):
+        if element > median:
+            hashNumber += 10**count
+        count += 1
+    return hashNumber
 
-img = grayscaleImg("./steve.jpg")
+img = grayscaleImg("./image.jpg")
 img = resize(img, 32)
 array = dct(img)
-print(array)
+print(matrixToHash(array))
