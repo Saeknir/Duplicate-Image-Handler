@@ -5,7 +5,7 @@ import math
 
 #Accepts a file pertaining to an image, converts said image into grayscale, then returns that image.
 def grayscaleImg(file):
-    img = mpi.imread(file)
+    img = cv2.imread(file)
     gray_img = np.dot(img[..., :3], [0.2126, 0.7152, 0.0722])
     return gray_img
 
@@ -51,6 +51,12 @@ def matrixToHash(matrix):
     return hashNumber
 
 img = grayscaleImg("./image.jpg")
+img2 = grayscaleImg("./image2.jpg")
 img = resize(img, 32)
+img2 = resize(img2, 32)
 array = dct(img)
-print(matrixToHash(array))
+array2 = dct(img2)
+hash1 = matrixToHash(img)
+hash2 = matrixToHash(img2)
+if (hash1 == hash2):
+    print("dupe")
